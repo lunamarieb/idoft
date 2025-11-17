@@ -1,0 +1,12 @@
+dataset,index,project,status,original_org,fork_org,notes
+Java-Maven,129,https://github.com/adobe/aem-core-wcm-components,Accepted,adobe,wcm-io,https://github.com/wcm-io/io.wcm.testing.aem-mock/pull/52
+Java-Maven,130,https://github.com/adobe/aem-core-wcm-components,Accepted,adobe,wcm-io,https://github.com/wcm-io/io.wcm.testing.aem-mock/pull/52
+Java-Maven,131,https://github.com/adobe/aem-core-wcm-components,Accepted,adobe,wcm-io,https://github.com/wcm-io/io.wcm.testing.aem-mock/pull/52
+Java-Maven,137,https://github.com/adobe/aem-core-wcm-components,Accepted,adobe,wcm-io,https://github.com/wcm-io/io.wcm.testing.aem-mock/pull/52
+Java-Maven,138,https://github.com/adobe/aem-core-wcm-components,Accepted,adobe,wcm-io,https://github.com/wcm-io/io.wcm.testing.aem-mock/pull/52
+Java-Maven,4869,https://github.com/hydromatic/morel,InspiredAFix,hydromatic,julianhyde,https://github.com/julianhyde/morel/tree/207-flaky
+Java-Maven,4870,https://github.com/hydromatic/morel,Accepted,hydromatic,julianhyde,https://github.com/julianhyde/morel/tree/207-flaky
+Java-Maven,4871,https://github.com/hydromatic/morel,Accepted,hydromatic,julianhyde,https://github.com/julianhyde/morel/tree/207-flaky
+Java-Maven,4872,https://github.com/hydromatic/morel,InspiredAFix,hydromatic,julianhyde,https://github.com/julianhyde/morel/tree/207-flaky
+Java-Maven,4873,https://github.com/hydromatic/morel,InspiredAFix,hydromatic,julianhyde,https://github.com/julianhyde/morel/tree/207-flaky
+Java-Maven,7025,https://github.com/tomsun28/sureness,DeveloperFixed,tomsun28,dromara,https://github.com/dromara/sureness/commit/426ec77bde31445e1e1cfe5825127386b8ca2197

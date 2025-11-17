@@ -1,0 +1,10 @@
+Edge_Case,Description,Count,Sample_Count,Detailed_CSV
+pr_link_and_notes,Both PR Link column AND commit/PR in Notes,194,194,edge_cases/edge_case_pr_link_and_notes_samples.csv
+old_dataset_repo_link,Link to old dataset repo (flaky-test-dataset - old name of idoft),65,65,edge_cases/edge_case_old_dataset_repo_link_samples.csv
+idoft_repo_link,Link to idoft dataset repo (current name - should exclude),49,49,edge_cases/edge_case_idoft_repo_link_samples.csv
+no_evidence,No GitHub evidence found,47,47,edge_cases/edge_case_no_evidence_samples.csv
+bare_commit_sha,Bare commit SHA (40 hex chars without URL),33,33,edge_cases/edge_case_bare_commit_sha_samples.csv
+multiple_links_in_notes,Multiple GitHub links in Notes (semicolon-separated),30,30,edge_cases/edge_case_multiple_links_in_notes_samples.csv
+pr_commit_url,PR commit URL (/pull/{num}/commits/{sha}) - should normalize to /commit/{sha},23,23,edge_cases/edge_case_pr_commit_url_samples.csv
+fork_link,Fix in fork/different repository,11,11,edge_cases/edge_case_fork_link_samples.csv
+branch_tree_link,Branch/tree link (unstable reference),5,5,edge_cases/edge_case_branch_tree_link_samples.csv
