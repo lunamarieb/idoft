@@ -114,6 +114,7 @@ class EdgeCaseAnalyzer:
                             'status': row['Status'],
                             'original_org': project_org,
                             'fork_org': note_org,
+                            'pr_link': pr_link,
                             'notes': notes[:200]
                         })
                         break
@@ -405,4 +406,3 @@ def main():
 
 if __name__ == '__main__':
     sys.exit(main())
-
