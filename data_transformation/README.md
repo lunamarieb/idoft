@@ -108,7 +108,7 @@ pr-data.csv / gr-data.csv / py-data.csv
     ↓
 python data_transformation/extract_tests_with_fixes.py
     ↓
-*-with-fixes.csv (adds Best_Fix_Link / Fix_Link_Type / Evidence_Quality)
+*-with-fixes.csv (adds Best_Fix_Link / Fix_Link_Type / Num_Commits)
     ↓
 python data_transformation/identify_edge_cases.py
     ↓
