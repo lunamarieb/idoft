@@ -12,7 +12,7 @@ import os
 import time
 
 # PyGithub import
-from github import Github, UnknownObjectException, RateLimitExceededException
+from github import Github, Auth, UnknownObjectException, RateLimitExceededException
 from pathlib import Path
 from typing import Tuple, List, Optional
 
@@ -26,13 +26,25 @@ class GitHubManager:
     def __init__(self):
         # PyGithub initializes with the token from the environment variable GITHUB_TOKEN
         # If no token is provided, PyGithub uses unauthenticated access (lower rate limit)
-        self.g = Github(os.environ.get("GITHUB_TOKEN"))
+        github_token = os.environ.get("GITHUB_TOKEN")
+        if github_token:
+            auth = Auth.Token(github_token)
+            self.g = Github(auth=auth)
+        else:
+            self.g = Github()
+        # Cache for PR commit counts to avoid redundant API calls
+        self.pr_commit_cache = {}
 
     def get_pr_commit_count(self, pr_url: str) -> Optional[int]:
         """
         Fetch the number of commits in a PR from GitHub API using PyGithub.
+        Uses caching to avoid redundant API calls for the same PR.
         Returns None if API call fails or rate limit is exceeded.
         """
+        # Check cache first
+        if pr_url in self.pr_commit_cache:
+            return self.pr_commit_cache[pr_url]
+
         # Parse PR URL: https://github.com/org/repo/pull/123
         match = re.match(r"https://github\.com/([^/]+)/([^/]+)/pull/(\d+)", pr_url)
         if not match:
@@ -47,10 +59,16 @@ class GitHubManager:
             pr = repo.get_pull(int(pr_number))
 
             # The 'commits' attribute of the PullRequest object holds the count
-            return pr.commits
+            commit_count = pr.commits
+
+            # Cache the result
+            self.pr_commit_cache[pr_url] = commit_count
+            return commit_count
 
         except UnknownObjectException:
             print(f"  Warning: PR or Repo not found (404): {pr_url}")
+            # Cache None to avoid retrying failed requests
+            self.pr_commit_cache[pr_url] = None
             return None
         except RateLimitExceededException:
             # Note: PyGithub often handles simple rate limit resets internally,
@@ -60,9 +78,12 @@ class GitHubManager:
                 "%H:%M:%S", time.gmtime(rate_limit.reset.timestamp)
             )
             print(f"  Warning: PyGithub Rate limit exceeded. Resets at {reset_time}.")
+            # Don't cache rate limit errors as they may succeed later
             return None
         except Exception as e:
             print(f"  Warning: Exception fetching PR commits for {pr_url}: {e}")
+            # Cache None to avoid retrying failed requests
+            self.pr_commit_cache[pr_url] = None
             return None
 
 
@@ -220,7 +241,6 @@ def has_fix_evidence(row) -> bool:
     return has_pr or has_github_in_notes or has_bare_sha
 
 
-# ÄNDERUNG: Type Hint auf GitHubManager
 def analyze_fix_evidence(row, github_manager: GitHubManager) -> dict:
     """
     Analyze a row and extract all fix evidence with classification.
@@ -260,6 +280,9 @@ def analyze_fix_evidence(row, github_manager: GitHubManager) -> dict:
 
 def extract_tests_with_fixes(df, dataset_name, github_manager: GitHubManager):
     """Extract tests that have fix evidence we can analyze"""
+    import time
+
+    dataset_start_time = time.time()
 
     print(f"\n{'=' * 60}")
     print(f"{dataset_name}")
@@ -282,25 +305,40 @@ def extract_tests_with_fixes(df, dataset_name, github_manager: GitHubManager):
     print("  Analyzing evidence and fetching commit counts...")
 
     results = []
-    api_calls = 0
+    actual_api_calls = 0
+    pr_links_processed = 0
+    cache_size_before = len(github_manager.pr_commit_cache)
 
     for _, row in tests_with_evidence.iterrows():
-        # Delay vor jedem API-Aufruf
-        if api_calls > 0:
-            time.sleep(0.1)
-
         result = analyze_fix_evidence(row, github_manager)
         results.append(result)
 
-        # only count if it is a PR link that triggers an API call
+        # Track PR links that need commit counts
         if result["Fix_Link_Type"] == "pr":
-            api_calls += 1
+            pr_links_processed += 1
+            # Check if this was a new API call (cache grew)
+            cache_size_after = len(github_manager.pr_commit_cache)
+            if cache_size_after > cache_size_before:
+                actual_api_calls += 1
+                cache_size_before = cache_size_after
+                # Delay only after actual API calls
+                time.sleep(0.1)
 
     # convert the results to a DataFrame and link them
     evidence_results = pd.DataFrame(results)
     tests_with_evidence = pd.concat(
         [tests_with_evidence.reset_index(drop=True), evidence_results], axis=1
     )
+
+    # Cache performance statistics
+    if pr_links_processed > 0:
+        cache_hits = pr_links_processed - actual_api_calls
+        cache_hit_rate = (cache_hits / pr_links_processed) * 100
+        print("\n  Cache Performance:")
+        print(f"    PR links processed: {pr_links_processed}")
+        print(f"    Actual API calls: {actual_api_calls}")
+        print(f"    Cache hits: {cache_hits}")
+        print(f"    Cache hit rate: {cache_hit_rate:.1f}%")
 
     # Statistics by link type
     print("\nEvidence breakdown by type:")
@@ -319,10 +357,19 @@ def extract_tests_with_fixes(df, dataset_name, github_manager: GitHubManager):
         f"  Tests with commit count data: {tests_with_evidence['Num_Commits'].notna().sum()}"
     )
 
+    dataset_elapsed = time.time() - dataset_start_time
+    print(
+        f"\n⏱️  Time taken: {dataset_elapsed:.2f} seconds ({dataset_elapsed / 60:.2f} minutes)"
+    )
+
     return tests_with_evidence
 
 
 def main():
+    import time
+
+    start_time = time.time()
+
     print("=" * 80)
     print("Extract Tests With Fix Evidence (Using PyGithub)")
     print("=" * 80)
@@ -379,6 +426,21 @@ def main():
     print(f"Total tests with analyzable fixes: {total_with_fixes}")
     print(f"{'=' * 80}")
 
+    # Overall cache statistics
+    total_unique_prs = len(github_manager.pr_commit_cache)
+    print("\nOverall GitHub API Cache Statistics:")
+    print(f"  Total unique PR URLs cached: {total_unique_prs}")
+    if total_unique_prs > 0:
+        successful_fetches = sum(
+            1 for v in github_manager.pr_commit_cache.values() if v is not None
+        )
+        failed_fetches = total_unique_prs - successful_fetches
+        print(f"  Successful fetches: {successful_fetches}")
+        print(f"  Failed/404 fetches: {failed_fetches}")
+        print(
+            "  This cache reduced API calls by reusing results for duplicate PR links!"
+        )
+
     # Save the filtered datasets
     output_dir = Path("data_transformation/output")
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -412,6 +474,14 @@ def main():
                 print(
                     f"All Links: {row['All_Fix_Links'][:150]}{'...' if len(str(row['All_Fix_Links'])) > 150 else ''}"
                 )
+
+    # Print total execution time
+    total_elapsed = time.time() - start_time
+    print(f"\n{'=' * 80}")
+    print(
+        f"⏱️  TOTAL EXECUTION TIME: {total_elapsed:.2f} seconds ({total_elapsed / 60:.2f} minutes)"
+    )
+    print(f"{'=' * 80}")
 
     return 0
 
