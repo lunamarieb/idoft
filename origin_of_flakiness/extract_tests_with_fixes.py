@@ -442,7 +442,7 @@ def main():
         )
 
     # Save the filtered datasets
-    output_dir = Path("data_transformation/output")
+    output_dir = Path("origin_of_flakiness/output")
     output_dir.mkdir(parents=True, exist_ok=True)
 
     pr_output = output_dir / "pr-data-with-fixes.csv"
@@ -453,7 +453,7 @@ def main():
     gr_fixable.to_csv(gr_output, index=False)
     py_fixable.to_csv(py_output, index=False)
 
-    print("\nSaved filtered data to data_transformation/output/:")
+    print("\nSaved filtered data to origin_of_flakiness/output/:")
     print(f"  - pr-data-with-fixes.csv ({len(pr_fixable)} tests)")
     print(f"  - gr-data-with-fixes.csv ({len(gr_fixable)} tests)")
     print(f"  - py-data-with-fixes.csv ({len(py_fixable)} tests)")

@@ -7,8 +7,8 @@ in the fix evidence (PR Link and Notes columns) for fixed tests.
 
 Output:
   - Console report with statistics for each edge case type
-  - data_transformation/output/edge_cases_report.csv - Detailed breakdown
-  - data_transformation/output/edge_cases_samples.csv - Sample rows for each edge case
+  - origin_of_flakiness/output/edge_cases_report.csv - Detailed breakdown
+  - origin_of_flakiness/output/edge_cases_samples.csv - Sample rows for each edge case
 """
 
 import pandas as pd
@@ -441,7 +441,7 @@ def main():
     analyzer.print_report()
 
     # Save detailed reports
-    output_dir = Path("data_transformation/output")
+    output_dir = Path("origin_of_flakiness/output")
     analyzer.save_report(output_dir)
 
     print("\n" + "=" * 80)
