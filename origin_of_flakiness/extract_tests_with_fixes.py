@@ -244,7 +244,13 @@ def has_fix_evidence(row) -> bool:
 def analyze_fix_evidence(row, github_manager: GitHubManager) -> dict:
     """
     Analyze a row and extract all fix evidence with classification.
-    Returns dict with: Best_Fix_Link, Fix_Link_Type, All_Fix_Links, Num_Commits
+
+    Parameters:
+        row: A DataFrame row containing PR Link, Notes, and Project URL columns.
+        github_manager (GitHubManager): GitHub API manager for fetching commit counts.
+
+    Returns:
+        dict: Dictionary with keys Best_Fix_Link, Fix_Link_Type, Num_Commits.
     """
     pr_link = str(row["PR Link"]).strip() if pd.notna(row["PR Link"]) else ""
     notes = str(row["Notes"]) if pd.notna(row["Notes"]) else ""
@@ -254,9 +260,6 @@ def analyze_fix_evidence(row, github_manager: GitHubManager) -> dict:
 
     # Extract and classify all links
     all_links = LinkClassifier.extract_all_links(pr_link, notes, project_url)
-
-    # Get all URLs as semicolon-separated list
-    all_urls = "; ".join([link["url"] for link in all_links]) if all_links else None
 
     # Prioritize and get best link
     best_link, link_type = LinkClassifier.prioritize_link(all_links)
@@ -273,7 +276,6 @@ def analyze_fix_evidence(row, github_manager: GitHubManager) -> dict:
     return {
         "Best_Fix_Link": best_link,
         "Fix_Link_Type": link_type,
-        "All_Fix_Links": all_urls,
         "Num_Commits": num_commits,
     }
 
@@ -470,10 +472,6 @@ def main():
             print(f"Best Fix Link: {row['Best_Fix_Link']}")
             print(f"Link Type: {row['Fix_Link_Type']}")
             print(f"Num Commits: {row['Num_Commits']}")
-            if row["All_Fix_Links"] != row["Best_Fix_Link"]:
-                print(
-                    f"All Links: {row['All_Fix_Links'][:150]}{'...' if len(str(row['All_Fix_Links'])) > 150 else ''}"
-                )
 
     # Print total execution time
     total_elapsed = time.time() - start_time
