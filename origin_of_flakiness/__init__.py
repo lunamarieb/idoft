@@ -1,6 +1,6 @@
 """
-Data Transformation Package
+Origin of Flaky Tests — Analysis Pipeline
 
-This package contains scripts for data enrichment and transformation
-of the IDoFT flaky test dataset.
+Scripts and notebooks for classifying the origin of flaky test fixes
+in the IDoFT dataset. See README.md for usage.
 """
